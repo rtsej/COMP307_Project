@@ -1,13 +1,44 @@
 //rose
-import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { Router } from 'express';
 import { sendApiError } from './lib/apiError.js';
 
 const deriveKey = promisify(scrypt);
 const dummySalt = randomBytes(16).toString('hex');
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailLocalPattern = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*$/;
+const emailDomainLabelPattern = /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/;
+const emailTldPattern = /^(?:[A-Za-z]{2,}|xn--[A-Za-z0-9-]+)$/i;
 const hashLength = 64;
+
+function validEmail(value) {
+  if (typeof value !== 'string') {
+    return false;
+  }
+
+  const email = value.trim();
+  if (email.length > 254) {
+    return false;
+  }
+
+  const separator = email.lastIndexOf('@');
+  if (separator < 1 || separator > 64 || email.indexOf('@') !== separator) {
+    return false;
+  }
+
+  const local = email.slice(0, separator);
+  const domain = email.slice(separator + 1);
+  const labels = domain.split('.');
+  return (
+    emailLocalPattern.test(local) &&
+    domain.length <= 253 &&
+    labels.length >= 2 &&
+    labels.every(
+      label => label.length > 0 && label.length <= 63 && emailDomainLabelPattern.test(label)
+    ) &&
+    emailTldPattern.test(labels[labels.length - 1])
+  );
+}
 
 function publicUser(user) {
   return {
@@ -24,9 +55,7 @@ function validCredentials(body) {
 
   const { email, password } = body;
   if (
-    typeof email !== 'string' ||
-    email.length > 254 ||
-    !emailPattern.test(email.trim()) ||
+    !validEmail(email) ||
     typeof password !== 'string' ||
     password.length < 8 ||
     password.length > 128
@@ -35,6 +64,60 @@ function validCredentials(body) {
   }
 
   return { email: email.trim().toLowerCase(), password };
+}
+
+function verificationTokenHash(token) {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+function verificationLink(req, token) {
+  const configuredBaseUrl = process.env.PUBLIC_API_URL;
+  if (!configuredBaseUrl) {
+    throw new Error('PUBLIC_API_URL is required to send account verification emails.');
+  }
+
+  const url = new URL(configuredBaseUrl);
+  if (
+    (url.protocol !== 'https:' &&
+      !(url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))) ||
+    url.username ||
+    url.password
+  ) {
+    throw new Error('PUBLIC_API_URL must be a public HTTPS URL (or localhost for development).');
+  }
+
+  url.pathname = `${url.pathname.replace(/\/+$/, '')}${req.baseUrl}/verify-email`;
+  url.search = '';
+  url.hash = '';
+  url.searchParams.set('token', token);
+  return url.toString();
+}
+
+async function sendResendVerificationEmail({ email, url }) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    throw new Error('RESEND_API_KEY is required to send account verification emails.');
+  }
+
+  const from = process.env.EMAIL_FROM || 'mcgillaccess@gmail.com';
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from,
+      to: [email],
+      subject: 'Verify your email address',
+      text: `Activate your account by opening this link: ${url}`,
+      html: `<p>Activate your account by clicking the link below:</p><p><a href="${url}">Verify email address</a></p>`,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Resend rejected the verification email (HTTP ${response.status}).`);
+  }
 }
 
 function validPasswordHash(value) {
@@ -86,7 +169,12 @@ export function authRoutes(db, { requireAuth, startSession, endSession }) {
       email: credentials.email,
       salt,
       passwordHash,
+      emailVerified: false,
     };
+
+    const token = randomBytes(32).toString('hex');
+    user.emailVerificationTokenHash = verificationTokenHash(token);
+    user.emailVerificationExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
     try {
       const { insertedId } = await users.insertOne(user);
@@ -98,8 +186,58 @@ export function authRoutes(db, { requireAuth, startSession, endSession }) {
       return sendApiError(res, 409, 'EMAIL_IN_USE', 'An account already uses that email.');
     }
 
-    await startSession(req, res, user._id);
-    return res.status(201).json({ user: publicUser(user) });
+    try {
+      await sendResendVerificationEmail({
+        email: user.email,
+        url: verificationLink(req, token),
+      });
+    } catch {
+      await users.deleteOne({ _id: user._id });
+      return sendApiError(
+        res,
+        503,
+        'EMAIL_DELIVERY_FAILED',
+        'We could not send the verification email. Please try registering again.'
+      );
+    }
+
+    return res.status(201).json({
+      message: 'Registration received. Check your email to activate your account.',
+    });
+  });
+
+  router.get('/verify-email', async (req, res) => {
+    const { token } = req.query;
+    if (typeof token !== 'string' || !/^[a-f\d]{64}$/i.test(token)) {
+      return sendApiError(
+        res,
+        400,
+        'INVALID_VERIFICATION_TOKEN',
+        'The verification link is invalid or expired.'
+      );
+    }
+
+    const result = await users.updateOne(
+      {
+        emailVerificationTokenHash: verificationTokenHash(token),
+        emailVerificationExpiresAt: { $gt: new Date() },
+        emailVerified: false,
+      },
+      {
+        $set: { emailVerified: true, emailVerifiedAt: new Date() },
+        $unset: { emailVerificationTokenHash: '', emailVerificationExpiresAt: '' },
+      }
+    );
+    if (result.matchedCount === 0) {
+      return sendApiError(
+        res,
+        400,
+        'INVALID_VERIFICATION_TOKEN',
+        'The verification link is invalid or expired.'
+      );
+    }
+
+    return res.json({ message: 'Email verified. You can now sign in.' });
   });
 
   router.post('/login', async (req, res) => {
@@ -124,6 +262,15 @@ export function authRoutes(db, { requireAuth, startSession, endSession }) {
       !passwordMatches
     ) {
       return sendApiError(res, 401, 'INVALID_CREDENTIALS', 'Invalid email or password.');
+    }
+
+    if (user.emailVerified !== true) {
+      return sendApiError(
+        res,
+        403,
+        'EMAIL_NOT_VERIFIED',
+        'Verify your email address before signing in.'
+      );
     }
 
     await startSession(req, res, user._id);
