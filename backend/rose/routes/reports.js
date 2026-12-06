@@ -3,7 +3,7 @@ import { ObjectId } from 'mongodb';
 import { sendApiError } from '../lib/apiError.js';
 
 const REPORT_FEATURES = new Set([
-  'stepFreeEntrance',
+  'stepfreeEntrance',
   'elevator',
   'accessibleBathroom',
   'automaticDoors',

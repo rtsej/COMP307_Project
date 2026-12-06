@@ -54,10 +54,26 @@ function displayLocation(location) {
             ? "Last reported: " + location.lastReportedOn
             : "No reports yet";
 
-    // Only display the library image for McLennan
-    if (location.name === "McLennan Library") {
-        document.querySelector(".buildingImage img").hidden = false;
-        document.getElementById("noImage").hidden = true;
+    const image = document.getElementById("buildingPhoto");
+    const noImage = document.getElementById("noImage");
+
+    if (location.image) {
+        image.alt = location.name;
+
+        image.onload = () => {
+            image.hidden = false;
+            noImage.hidden = true;
+        };
+
+        image.onerror = () => {
+            image.hidden = true;
+            noImage.hidden = false;
+        };
+
+        image.src = location.image;
+    } else {
+        image.hidden = true;
+        noImage.hidden = false;
     }
 
     document.querySelector(".add").href =
@@ -89,12 +105,11 @@ async function loadReports() {
     }
 }
 
-// Display the observations submitted for this building
 function displayReports(reports) {
     const list = document.querySelector(".reportList");
 
     const featureNames = {
-        stepFreeEntrance: "Step-free entrance",
+        stepfreeEntrance: "Step-free entrance",
         elevator: "Elevator",
         accessibleBathroom: "Accessible bathroom",
         automaticDoors: "Automatic doors"

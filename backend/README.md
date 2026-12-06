@@ -16,13 +16,13 @@ in a local `.env` file as needed. Defaults are local MongoDB, the
 
 | Route | Contract |
 | --- | --- |
-| `GET /api/locations?q=library&feature=stepFreeEntrance&feature=elevator` | Returns `{ locations }` and matches all selected features. Both parameters are optional. |
+| `GET /api/locations?q=library&feature=stepfreeEntrance&feature=elevator` | Returns `{ locations }` and matches all selected features. Both parameters are optional. |
 | `GET /api/locations/:id` | Returns `{ location }`. |
 | `POST /api/locations` | Accepts `{ name, address, latitude, longitude }` and returns `201 { location }`. Coordinates are JSON numbers. |
 
 Each location has `id`, `name`, `address`, `latitude`, `longitude`, `accessibility`,
 and `lastReportedOn` (YYYY-MM-DD or null). The accessibility keys are
-`stepFreeEntrance`, `elevator`, `accessibleBathroom`, and `automaticDoors`.
+`stepfreeEntrance`, `elevator`, `accessibleBathroom`, and `automaticDoors`.
 Each is `available` when a saved report checks that feature, or `unknown` otherwise.
 
 The app uses the session middleware and report routes under `backend/rose/`.

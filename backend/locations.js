@@ -2,7 +2,7 @@
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 
-const features = ['stepFreeEntrance', 'elevator', 'accessibleBathroom', 'automaticDoors'];
+const features = ['stepfreeEntrance', 'elevator', 'accessibleBathroom', 'automaticDoors'];
 
 function error(res, status, code, message) {
   return res.status(status).json({ error: { code, message } });
@@ -17,6 +17,7 @@ function formatLocation(location, reports) {
     address: location.address,
     latitude: location.latitude,
     longitude: location.longitude,
+    image: location.image ?? null,
     accessibility: Object.fromEntries(
       features.map(feature => [feature, observed.has(feature) ? 'available' : 'unknown'])
     ),
@@ -70,19 +71,6 @@ export function locationRoutes(db) {
       { locationId: id }, { projection: { features: 1, observedOn: 1 } }
     ).toArray();
     res.json({ location: formatLocation(location, observations) });
-  });
-
-  router.post('/', async (req, res) => {
-    const { name, address, latitude, longitude } = req.body ?? {};
-    if (typeof name !== 'string' || !name.trim() || name.length > 120
-        || typeof address !== 'string' || !address.trim() || address.length > 240
-        || !Number.isFinite(latitude) || Math.abs(latitude) > 90
-        || !Number.isFinite(longitude) || Math.abs(longitude) > 180) {
-      return error(res, 400, 'VALIDATION_ERROR', 'Enter a name, address, and valid map coordinates.');
-    }
-    const location = { name: name.trim(), address: address.trim(), latitude, longitude };
-    const { insertedId } = await locations.insertOne(location);
-    res.status(201).json({ location: formatLocation({ ...location, _id: insertedId }, []) });
   });
 
   return router;

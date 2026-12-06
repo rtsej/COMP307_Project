@@ -2,13 +2,14 @@ const list = document.querySelector(".list");
 const reportCount = document.getElementById("reportCount");
 
 const featureNames = {
-    stepFreeEntrance: "Step-free entrance",
+    stepfreeEntrance: "Step-free entrance",
     elevator: "Elevator",
     accessibleBathroom: "Accessible washrooms",
     automaticDoors: "Automatic doors"
 };
 
-// Load the current user's reports
+
+
 async function loadReports() {
     try {
         const res = await fetch("/api/me/reports");
@@ -90,7 +91,6 @@ function displayReports(reports) {
     }
 }
 
-// Confirm before deleting a report
 async function deleteReport(reportId) {
     if (!confirm("Are you sure you want to delete this report?")) {
         return;

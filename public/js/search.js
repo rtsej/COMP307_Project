@@ -3,7 +3,7 @@ const results = document.querySelector(".resultsReturned");
 const filters = document.querySelectorAll(".filters input");
 
 const features = {
-    stepFreeEntrance: "Step-free entrance",
+    stepfreeEntrance: "Step-free entrance",
     elevator: "Elevator",
     accessibleBathroom: "Accessible washrooms",
     automaticDoors: "Automatic doors"
@@ -40,6 +40,7 @@ async function loadLocations() {
         results.textContent = "Unable to load locations";
     }
 }
+
 
 function displayLocations(locations) {
     list.innerHTML = "";

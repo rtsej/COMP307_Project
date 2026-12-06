@@ -15,5 +15,5 @@ convert ObjectIds to strings. Location summaries use checked features from saved
 reports. Unreported features remain unknown and the latest observation date is
 `null` until there is a report.
 
-Supported feature keys are `stepFreeEntrance`, `elevator`,
+Supported feature keys are `stepfreeEntrance`, `elevator`,
 `accessibleBathroom`, and `automaticDoors`.

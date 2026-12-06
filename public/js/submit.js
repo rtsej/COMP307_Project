@@ -54,7 +54,6 @@ async function loadBuildings() {
     }
 }
 
-// Prefill the form when editing an existing report
 async function loadReport() {
     const res = await fetch("/api/me/reports");
 
@@ -124,7 +123,6 @@ form.addEventListener("submit", async function (event) {
 
     submitButton.disabled = true;
 
-    // Use PATCH for editing and POST for new reports
     const url = reportId
         ? "/api/reports/" + encodeURIComponent(reportId)
         : "/api/locations/" + encodeURIComponent(selectedLocation) + "/reports";
