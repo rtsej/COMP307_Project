@@ -1,6 +1,6 @@
+//rose
 import { createHash, randomBytes } from 'node:crypto';
 import { ObjectId } from 'mongodb';
-
 const cookieName = 'mcgillaccess_rose_session';
 const sessionDuration = 24 * 60 * 60 * 1000;
 const cookieOptions = {
@@ -19,7 +19,6 @@ function readSessionToken(req) {
   const token = cookie?.slice(prefix.length);
   return token && /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null;
 }
-
 function digestToken(token) {
   return createHash('sha256').update(token).digest('hex');
 }
@@ -46,10 +45,10 @@ export function sessionAuth(db) {
       });
     }
 
+    
     req.userId = session.userId;
     return next();
   }
-
   async function startSession(req, res, userId) {
     const previousToken = readSessionToken(req);
     if (previousToken) {

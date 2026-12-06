@@ -1,7 +1,7 @@
+//rose
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import { sendApiError } from '../lib/apiError.js';
-
 const REPORT_FEATURES = new Set([
   'stepfreeEntrance',
   'elevator',
@@ -60,7 +60,9 @@ function publicReport(report) {
   };
 }
 
+
 function validObjectId(value) {
+  
   return typeof value === 'string' && /^[a-f\d]{24}$/i.test(value);
 }
 
