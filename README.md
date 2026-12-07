@@ -31,7 +31,7 @@ The app uses the session middleware and report routes in `backend/`.
 The middleware sets `req.userId` to the authenticated user's MongoDB ObjectId.
 Sign in through the same origin as the API so the browser sends the session cookie.
 
-I set up verification using gmail SMTP. set `GMAIL_USER` to `mcgillaccess@gmail.com`
+We set up verification using gmail SMTP. set `GMAIL_USER` to `mcgillaccess@gmail.com`
 and `GMAIL_APP_PASSWORD` to an App Password generated from our google account.
 Also set `PUBLIC_API_URL` to the public HTTPS site URL (or localhost during
 development). Do not use the account's normal Google password or commit `.env`.
@@ -50,9 +50,6 @@ that blocks them; ask its administrator or use a different SMTP provider.
 
 Sessions expire after 24 hours. Set `NODE_ENV=production` when serving over
 HTTPS so the browser only sends the session cookie over HTTPS.
-
-My Contributions uses `GET /api/me/reports`, `PATCH /api/reports/:id`
-and `DELETE /api/reports/:id`. The same report form handles creation and editing.
 
 On the shared COMP 307 server, use the MongoDB URI, port, and HTTPS routing
 provided by SOCS IT. Keep the matching source checkout accessible to the TA
