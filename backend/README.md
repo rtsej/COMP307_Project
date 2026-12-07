@@ -4,6 +4,8 @@ From this directory, run `npm ci` with Node.js 22 or newer and configure MongoDB
 Run `npm run seed` to add the three starter buildings, then `npm start`.
 Express serves the frontend from `../public` and the API from `/api`.
 
+url: https://fall2026-comp307-group18.cs.mcgill.ca/ 
+
 The seed command can be run again without duplicating its existing locations.
 It adds building pins without creating student reports. Pin coordinates are
 approximate. Building sources: [McLennan](https://www.mcgill.ca/undergraduate-admissions/mclennan-library-building),
@@ -47,3 +49,10 @@ provided by SOCS IT. Keep the matching source checkout accessible to the TA
 and put the verified HTTPS URL in the final submission README.
 
 The initial backend scaffold and v1 integration fixes were drafted with Codex assistance.
+
+| Team Member | Student ID | Code Worked On |
+| :--- | :---: | ---: |
+| Rose Sejnoha | 261133545 | auth.js, apiError.js, requireAuth.js, reports.js |
+| Braden Wei   | 261152630 |                                                  |
+| Jad El Hachem| 261142591 |                                                  |
+| Shania Filosi| 261181797 |                                                  |
