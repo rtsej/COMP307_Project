@@ -1,3 +1,4 @@
+//Jad El Hachem
 const list = document.querySelector(".list");
 const reportCount = document.getElementById("reportCount");
 
@@ -44,21 +45,18 @@ function displayReports(reports) {
     for (const report of reports) {
         const card = document.createElement("div");
         card.className = "reportCard";
-
         const header = document.createElement("div");
         header.className = "reportHeader";
-
         const name = document.createElement("h3");
         name.textContent = report.locationName;
-
         const buttons = document.createElement("div");
         buttons.className = "reportButtons";
-
         const editButton = document.createElement("button");
         editButton.textContent = "Edit";
 
         editButton.addEventListener("click", function () {
-            window.location.href =
+            window.location
+            .href =
                 "submit.html?reportId=" + encodeURIComponent(report.id);
         });
 
@@ -92,7 +90,7 @@ function displayReports(reports) {
 }
 
 async function deleteReport(reportId) {
-    if (!confirm("Are you sure you want to delete this report?")) {
+    if (!confirm("Are you sure you want to delete this report")) {
         return;
     }
 

@@ -88,7 +88,8 @@ function displayLocations(locations) {
         L.marker([location.latitude, location.longitude])
             .bindPopup(popup)
             .addTo(markers);
-    });
+    }
+);
 }
 
 document.getElementById("searchForm").addEventListener("submit", function (event) {
@@ -99,5 +100,6 @@ document.getElementById("searchForm").addEventListener("submit", function (event
 filters.forEach(filter => {
     filter.addEventListener("change", loadLocations);
 });
+
 
 loadLocations();
