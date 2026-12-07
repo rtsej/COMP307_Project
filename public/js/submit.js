@@ -12,9 +12,10 @@ const reportId = params.get("reportId");
 const today = new Date();
 const localDate = new Date(
     today.getTime() - today.getTimezoneOffset() * 60000
-).toISOString().split("T")[0];
+).toISOString()
+.split("T")[0];
 
-dateInput.max = localDate;
+dateInput.max =localDate;
 dateInput.value = localDate;
 dateInput.defaultValue = localDate;
 submitButton.disabled = true;

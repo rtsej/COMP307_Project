@@ -1,3 +1,5 @@
+//Jad El Hachem
+
 async function checkSession() {
     try {
         const res = await fetch("/api/auth/me");

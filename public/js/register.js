@@ -1,3 +1,5 @@
+// Jad El Hachem
+
 const form = document.getElementById("registerForm");
 
 form.addEventListener("submit", async function (event) {
