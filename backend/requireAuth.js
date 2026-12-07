@@ -10,25 +10,21 @@ const cookieOptions = {
   path: '/api',
 };
 function readSessionToken(req) {
-  const prefix = `${cookieName}=`;
-  const cookie = (req.headers.cookie ?? '')
-    .split(';')
-    .map(part => part.trim())
-    .find(part => part.startsWith(prefix));
-  const token = cookie?.slice(prefix.length);
-  return token && /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null;
+  const cookies = (req.headers.cookie || '').split(';');
+  for (const cookie of cookies) {
+    const part = cookie.trim();
+    if (part.startsWith(cookieName + '=')) {
+      const token = part.slice(cookieName.length + 1);
+      return /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null;
+    }
+  }
+  return null;
 }
 function digestToken(token) {
   return createHash('sha256').update(token).digest('hex');
 }
 
 export function sessionAuth(db) {
-  if (!db || typeof db.collection !== 'function') {
-    throw new Error('sessionAuth requires the shared MongoDB database.');
-  }
-
-
-
   const sessions = db.collection('sessions');
   async function requireAuth(req, res, next) {
     const token = readSessionToken(req);
