@@ -61,7 +61,7 @@ and put the verified HTTPS URL in the final submission README.
 The initial backend scaffold and v1 integration fixes were drafted with Codex assistance.
 
 | Team Member | Student ID | Code Worked On |
-| :--- | :---: | ---: |
+| :--- | :--- | :--- |
 | Rose Sejnoha | 261133545 | Built the authentication and report-management backend, including registration, login, email verification, and secure session handling. Added authenticated report endpoints for creating, viewing, editing, and deleting accessibility reports, with input validation, ownership checks, and consistent API errors. My files: auth.js, apiError.js, requireAuth.js, and reports.js. |
 | Braden Wei   | 261152630 |Built the Express/MongoDB location API, including building search, accessibility filtering, and building detail lookup. Added the initial campus seed data and was responsible for deploying the website to mcgill server|
 | Jad El Hachem| 261142591 |Display locations on map, work on search and filters, building details and reports. Add functionality to the pages + API Contract.|
