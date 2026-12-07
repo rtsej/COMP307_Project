@@ -52,7 +52,7 @@ The initial backend scaffold and v1 integration fixes were drafted with Codex as
 
 | Team Member | Student ID | Code Worked On |
 | :--- | :---: | ---: |
-| Rose Sejnoha | 261133545 | auth.js, apiError.js, requireAuth.js, reports.js |
+| Rose Sejnoha | 261133545 | Built the authentication and report-management backend, including registration, login, email verification, and secure session handling. Added authenticated report endpoints for creating, viewing, editing, and deleting accessibility reports, with input validation, ownership checks, and consistent API errors. My files: auth.js, apiError.js, requireAuth.js, and reports.js. |
 | Braden Wei   | 261152630 |                                                  |
 | Jad El Hachem| 261142591 |                                                  |
 | Shania Filosi| 261181797 |                                                  |
