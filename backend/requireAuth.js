@@ -2,6 +2,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { ObjectId } from 'mongodb';
 const cookieName = 'mcgillaccess_session';
+//give them a day before kicking them off lol
 const sessionDuration = 24 * 60 * 60 * 1000;
 const cookieOptions = {
   httpOnly: true,
@@ -9,6 +10,7 @@ const cookieOptions = {
   secure: process.env.NODE_ENV === 'production',
   path: '/api',
 };
+//extract session token from req cookies
 function readSessionToken(req) {
   const cookies = (req.headers.cookie || '').split(';');
   for (const cookie of cookies) {
@@ -20,6 +22,8 @@ function readSessionToken(req) {
   }
   return null;
 }
+
+//short handling thing for keeping only hashed session token
 function digestToken(token) {
   return createHash('sha256').update(token).digest('hex');
 }
@@ -28,6 +32,7 @@ function digestToken(token) {
 
 export function sessionAuth(db) {
   const sessions = db.collection('sessions');
+  //middleware for sign-in requirements
   async function requireAuth(req, res, next) {
     const token = readSessionToken(req);
     const session = token
@@ -47,6 +52,7 @@ export function sessionAuth(db) {
     req.userId = session.userId;
     return next();
   }
+  //func for new session after login
   async function startSession(req, res, userId) {
     const previousToken = readSessionToken(req);
     if (previousToken) {
@@ -66,7 +72,7 @@ export function sessionAuth(db) {
   }
 
 
-  
+
   async function endSession(req, res) {
     const token = readSessionToken(req);
     if (token) {

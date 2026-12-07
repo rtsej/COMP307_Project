@@ -6,7 +6,7 @@ async function checkSession() {
 
         if (res.status === 401) {
             window.location.href = "login.html";
-        } else if (!res.ok) {
+        } else if (!res.ok ) {
             throw new Error("Unable to check session");
         }
     } catch (err) {

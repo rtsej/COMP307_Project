@@ -1,5 +1,6 @@
 
 //rose
+//imports and basic constants! ^-^
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { Router } from 'express';
@@ -8,6 +9,7 @@ import { sendApiError } from './apiError.js';
 const deriveKey = promisify(scrypt);
 const dummySalt = randomBytes(16).toString('hex');
 const hashLength = 64;
+//I implemented Gmail SMTP for email verification!
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
@@ -21,7 +23,7 @@ function validEmail(email) {
     && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 }
 
-
+//shared cred validation for reg and login
 function validCredentials(body) {
   const { email, password } = body || {};
 
@@ -38,7 +40,7 @@ function validCredentials(body) {
 
 
 
-
+//only give info that the frontend def needs
 function publicUser(user) {
   return {
     id: user._id.toHexString(),
@@ -186,6 +188,7 @@ export function authRoutes(db, { requireAuth, startSession, endSession }) {
     });
 
     const salt = user?.salt || dummySalt;
+    //lets me use scrpyt with async/await instead of callbacks
     const derivedKey = await deriveKey(
       credentials.password, salt, hashLength
     );
