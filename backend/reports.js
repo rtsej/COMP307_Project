@@ -3,49 +3,41 @@
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import { sendApiError } from './apiError.js';
-
 const REPORT_FEATURES = [
   'stepfreeEntrance',
   'elevator',
   'accessibleBathroom',
   'automaticDoors',
 ];
-
 function validDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
   }
-
   const date = new Date(`${value}T00:00:00.000Z`);
-
   return !Number.isNaN(date.getTime()) &&
     date.toISOString().slice(0, 10) === value;
 }
+
+
 
 function parseReportInput(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return { error: 'A JSON request body is required.' };
   }
-
   if (!validDate(body.observedOn)) {
     return { error: 'Enter a valid observation date.' };
   }
-
   if (!Array.isArray(body.features) ||
       body.features.some(feature => !REPORT_FEATURES.includes(feature))) {
     return { error: 'Invalid accessibility features.' };
   }
-
   if (body.comments !== undefined && typeof body.comments !== 'string') {
     return { error: 'Comments must be a string.' };
   }
-
   const comments = (body.comments || '').trim();
-
   if (comments.length > 5000) {
     return { error: 'Comments must be 5000 characters or fewer.' };
   }
-
   return {
     value: {
       observedOn: body.observedOn,
@@ -65,6 +57,7 @@ function publicReport(report) {
     comments: report.comments,
   };
 }
+
 
 export function reportRoutes(db, requireAuth) {
   const router = Router();
@@ -121,6 +114,7 @@ export function reportRoutes(db, requireAuth) {
     if (!location) {
       return sendApiError(res, 404, 'NOT_FOUND', 'Location not found.');
     }
+
 
     const now = new Date();
 

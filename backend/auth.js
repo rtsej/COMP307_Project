@@ -5,7 +5,6 @@ import { promisify } from 'node:util';
 import { Router } from 'express';
 import nodemailer from 'nodemailer';
 import { sendApiError } from './apiError.js';
-
 const deriveKey = promisify(scrypt);
 const dummySalt = randomBytes(16).toString('hex');
 const hashLength = 64;
@@ -16,12 +15,12 @@ const transporter = nodemailer.createTransport({
     pass: process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, ''),
   },
 });
-
 function validEmail(email) {
   return typeof email === 'string'
     && email.trim().length <= 254
     && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 }
+
 
 function validCredentials(body) {
   const { email, password } = body || {};
@@ -36,6 +35,9 @@ function validCredentials(body) {
     password,
   };
 }
+
+
+
 
 function publicUser(user) {
   return {
@@ -83,7 +85,6 @@ export function authRoutes(db, { requireAuth, startSession, endSession }) {
     ).toString('hex');
 
     const token = randomBytes(32).toString('hex');
-
     const user = {
       name: name.trim(),
       email: credentials.email,
@@ -93,9 +94,7 @@ export function authRoutes(db, { requireAuth, startSession, endSession }) {
       emailVerificationTokenHash: verificationTokenHash(token),
       emailVerificationExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
     };
-
     let insertedId;
-
     try {
       const result = await users.insertOne(user);
       insertedId = result.insertedId;
@@ -108,6 +107,7 @@ export function authRoutes(db, { requireAuth, startSession, endSession }) {
       }
       throw error;
     }
+
 
     try {
       await sendVerificationEmail(user.email, token);
@@ -139,7 +139,6 @@ export function authRoutes(db, { requireAuth, startSession, endSession }) {
         'The verification link is invalid or expired.'
       );
     }
-
     const result = await users.updateOne(
       {
         emailVerificationTokenHash: verificationTokenHash(token),
@@ -157,7 +156,6 @@ export function authRoutes(db, { requireAuth, startSession, endSession }) {
         },
       }
     );
-
     if (result.matchedCount === 0) {
       return sendApiError(
         res, 400, 'INVALID_VERIFICATION_TOKEN',
@@ -165,10 +163,13 @@ export function authRoutes(db, { requireAuth, startSession, endSession }) {
       );
     }
 
+    
     return res.json({
       message: 'Email verified. You can now sign in.',
     });
   });
+
+
 
   router.post('/login', async (req, res) => {
     const credentials = validCredentials(req.body);
@@ -213,11 +214,12 @@ export function authRoutes(db, { requireAuth, startSession, endSession }) {
 
     await startSession(req, res, user._id);
 
+
+
     return res.json({
       user: publicUser(user),
     });
   });
-
   router.get('/me', requireAuth, async (req, res) => {
     const user = await users.findOne({ _id: req.userId });
 
@@ -230,6 +232,7 @@ export function authRoutes(db, { requireAuth, startSession, endSession }) {
       user: publicUser(user),
     });
   });
+
 
   router.post('/logout', async (req, res) => {
     await endSession(req, res);
