@@ -1,6 +1,6 @@
 # McGillAccess MongoDB schema
 
-All collections share the database set by `MONGODB_DB`. The active authentication and report code lives under `backend/rose/`.
+All collections share the database set by `MONGODB_DB`. Authentication, session management, and report code live directly under `backend/`.
 
 | Collection | Fields | Indexes created at startup |
 | --- | --- | --- |

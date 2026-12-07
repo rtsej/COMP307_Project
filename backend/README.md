@@ -25,7 +25,7 @@ and `lastReportedOn` (YYYY-MM-DD or null). The accessibility keys are
 `stepfreeEntrance`, `elevator`, `accessibleBathroom`, and `automaticDoors`.
 Each is `available` when a saved report checks that feature, or `unknown` otherwise.
 
-The app uses the session middleware and report routes under `backend/rose/`.
+The app uses the session middleware and report routes in `backend/`.
 The middleware sets `req.userId` to the authenticated user's MongoDB ObjectId.
 Sign in through the same origin as the API so the browser sends the session cookie.
 

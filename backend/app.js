@@ -2,9 +2,9 @@
 import express from 'express';
 import { locationRoutes } from './locations.js';
 
-import { authRoutes } from './rose/auth.js';
-import { sessionAuth } from './rose/requireAuth.js';
-import { reportRoutes } from './rose/routes/reports.js';
+import { authRoutes } from './auth.js';
+import { sessionAuth } from './requireAuth.js';
+import { reportRoutes } from './reports.js';
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
