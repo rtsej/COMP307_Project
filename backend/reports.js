@@ -1,5 +1,5 @@
 //rose
-
+//imports and consts
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
 import { sendApiError } from './apiError.js';
@@ -9,6 +9,8 @@ const REPORT_FEATURES = [
   'accessibleBathroom',
   'automaticDoors',
 ];
+
+//validate date as per TA feedback in case of edge cases!
 function validDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
@@ -19,7 +21,7 @@ function validDate(value) {
 }
 
 
-
+//input validation for report managing
 function parseReportInput(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return { error: 'A JSON request body is required.' };
@@ -46,7 +48,7 @@ function parseReportInput(body) {
     },
   };
 }
-
+//response formatting for output!
 function publicReport(report) {
   return {
     id: report._id.toHexString(),
