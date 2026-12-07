@@ -1,3 +1,4 @@
+//Jad El Hachem
 const locationId = new URLSearchParams(window.location.search).get("id");
 const title = document.querySelector(".title");
 const subtitle = document.querySelector(".subtitle");
@@ -37,7 +38,6 @@ function displayLocation(location) {
     title.textContent = location.name;
     subtitle.textContent = location.address;
 
-    // Display accessibility features reported by students
     for (const feature of Object.keys(location.accessibility)) {
         const status = document.getElementById(feature);
 
