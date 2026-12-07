@@ -2,6 +2,7 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { Router } from 'express';
+import nodemailer from 'nodemailer';
 import { sendApiError } from './apiError.js';
 const deriveKey = promisify(scrypt);
 const dummySalt = randomBytes(16).toString('hex');
@@ -94,31 +95,30 @@ function verificationLink(req, token) {
   url.searchParams.set('token', token);
   return url.toString();
 }
-async function sendResendVerificationEmail({ email, url }) {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    throw new Error('RESEND_API_KEY is required to send account verification emails.');
+async function sendGmailVerificationEmail({ email, url }) {
+  const gmailUser = process.env.GMAIL_USER;
+  const gmailAppPassword = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, '');
+  if (!gmailUser || !gmailAppPassword) {
+    throw new Error('GMAIL_USER and GMAIL_APP_PASSWORD are required to send account verification emails.');
   }
 
-  const from = process.env.EMAIL_FROM || 'mcgillaccess@gmail.com';
-  const response = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
+  const transporter = nodemailer.createTransport({
+    host: 'smtp.gmail.com',
+    port: 465,
+    secure: true,
+    auth: {
+      user: gmailUser,
+      pass: gmailAppPassword,
     },
-    body: JSON.stringify({
-      from,
-      to: [email],
-      subject: 'Verify your email address',
-      text: `Activate your account by opening this link: ${url}`,
-      html: `<p>Activate your account by clicking the link below:</p><p><a href="${url}">Verify email address</a></p>`,
-    }),
   });
 
-  if (!response.ok) {
-    throw new Error(`Resend rejected the verification email (HTTP ${response.status}).`);
-  }
+  await transporter.sendMail({
+    from: { name: 'McGillAccess', address: gmailUser },
+    to: email,
+    subject: 'Verify your email address',
+    text: `Activate your account by opening this link: ${url}`,
+    html: `<p>Activate your account by clicking the link below:</p><p><a href="${url}">Verify email address</a></p>`,
+  });
 }
 function validPasswordHash(value) {
   return typeof value === 'string' && /^[a-f\d]{128}$/i.test(value);
@@ -188,11 +188,12 @@ export function authRoutes(db, { requireAuth, startSession, endSession }) {
     }
 
     try {
-      await sendResendVerificationEmail({
+      await sendGmailVerificationEmail({
         email: user.email,
         url: verificationLink(req, token),
       });
-    } catch {
+    } catch (error) {
+      console.error('Verification email delivery failed:', error.message);
       await users.deleteOne({ _id: user._id });
       return sendApiError(
         res,

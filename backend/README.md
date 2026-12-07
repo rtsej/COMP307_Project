@@ -31,6 +31,16 @@ The app uses the session middleware and report routes in `backend/`.
 The middleware sets `req.userId` to the authenticated user's MongoDB ObjectId.
 Sign in through the same origin as the API so the browser sends the session cookie.
 
+I set up verification using gmail SMTP. set `GMAIL_USER` to `mcgillaccess@gmail.com`
+and `GMAIL_APP_PASSWORD` to an App Password generated from our google account.
+Also set `PUBLIC_API_URL` to the public HTTPS site URL (or localhost during
+development). Do not use the account's normal Google password or commit `.env`.
+To create an App Password, enable 2-Step Verification on the account, then open
+Google Account > Security >App passwords and create one for this application.
+Paste the generated password into `.env`; spaces are ignored.
+If App passwords is unavailable, the account may be managed by an organization
+that blocks them; ask its administrator or use a different SMTP provider.
+
 | Auth route | Contract |
 | --- | --- |
 | `POST /api/auth/register` | Accepts `{ name, email, password }`. Returns `201 { user }` and sets the session cookie. |
