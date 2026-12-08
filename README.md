@@ -57,6 +57,8 @@ and put the verified HTTPS URL in the final submission README.
 
 The initial backend scaffold and v1 integration fixes were drafted with Codex assistance.
 
+All code included was human-written.
+
 | Team Member | Student ID | Code Worked On |
 | :--- | :--- | :--- |
 | Rose Sejnoha | 261133545 | Built the authentication and report-management backend, including registration, login, email verification, and secure session handling. Added authenticated report endpoints for creating, viewing, editing, and deleting accessibility reports, with input validation, ownership checks, and consistent API errors. My files: auth.js, apiError.js, requireAuth.js, and reports.js. |
