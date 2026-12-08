@@ -23,7 +23,7 @@ form.addEventListener("submit", async function (event) {
 
         const data = await response.json();
 
-        if (response.ok) {
+        if (response.ok ) {
             window.location.href = "search.html";
         } else {
             errorMessage.textContent = data.error.message;

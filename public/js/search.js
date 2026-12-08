@@ -95,16 +95,18 @@ function displayLocations(locations) {
     }
 );
 }
-
+// add event listner to form submission
 document.getElementById("searchForm")
 .addEventListener("submit", function (event) {
     event.preventDefault();
     loadLocations();
 });
 
+
 filters.forEach(filter => {
     filter.addEventListener("change", loadLocations);
 });
+
 
 
 loadLocations();
