@@ -127,7 +127,7 @@ form.addEventListener("submit", async function (event) {
 
     const url = reportId
         ? "/api/reports/" + encodeURIComponent(reportId)
-        : "/api/locations/" + encodeURIComponent(selectedLocation) + "/reports";
+            : "/api/locations/" + encodeURIComponent(selectedLocation) + "/reports";
 
     try {
         const res = await fetch(url, {

@@ -8,13 +8,9 @@ url: https://fall2026-comp307-group18.cs.mcgill.ca/
 
 The seed command can be run again without duplicating its existing locations.
 It adds building pins without creating student reports. Pin coordinates are
-approximate. Building sources: [McLennan](https://www.mcgill.ca/undergraduate-admissions/mclennan-library-building),
-[Redpath](https://digital.library.mcgill.ca/campus/items/cb006.html),
-and [University Centre](https://digital.library.mcgill.ca/campus/items/cb013.html).
+approximate.
 See [MongoDB schema](SCHEMA.md) for collections, indexes, and field types.
-The server binds to localhost. Set `MONGODB_URI`, `MONGODB_DB`, or `PORT`
-in a local `.env` file as needed. Defaults are local MongoDB, the
-`mcgillaccess` database, and port `3000`.
+The server binds to localhost. Setting `MONGODB_URI`, `MONGODB_DB`, and `PORT` in a local .env file is optional, as default values are already defined in the backend code. The application uses local MongoDB, the mcgillaccess database, and port 3000 by default. These variables only need to be set if you wish to override the default configuration.
 
 | Route | Contract |
 | --- | --- |
