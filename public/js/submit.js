@@ -82,7 +82,7 @@ async function loadReport() {
 
     const back = document.querySelector(".back");
     back.href = "contributions.html";
-    back.textContent = "← Back to My Contributions";
+    back.textContent = "Back to my contribution(s)";
 
     submitButton.textContent = "Save changes";
 
