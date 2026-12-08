@@ -43,6 +43,8 @@ async function loadLocations() {
 
 
 function displayLocations(locations) {
+    // before displaying the search results, we remove the previous
+// ones so that buildings from previous searches do not remain updated on the page so cleared.
     list.innerHTML = "";
     markers.clearLayers();
     results.textContent = locations.length + " matching locations";
@@ -51,6 +53,8 @@ function displayLocations(locations) {
         const card = document.createElement("div");
         card.className = "resultCard";
 
+        // dynamically create html cards through js because unknown number of cards 
+        // so not static
         card.innerHTML = `
             <div class="resultTitle">
                 <span class="number">${i + 1}</span>
@@ -92,7 +96,8 @@ function displayLocations(locations) {
 );
 }
 
-document.getElementById("searchForm").addEventListener("submit", function (event) {
+document.getElementById("searchForm")
+.addEventListener("submit", function (event) {
     event.preventDefault();
     loadLocations();
 });

@@ -57,6 +57,11 @@ function displayLocation(location) {
     const image = document.getElementById("buildingPhoto");
     const noImage = document.getElementById("noImage");
 
+    // Check whether the building has an associated image and only
+// display it once it has successfully loaded. After our demo with the TA,
+// we decided to rework the buildings addition where buildings aren't added by
+// users but rather by the admin. So we decided to seed 22 McGill buildings with their
+// corresponding images.
     if (location.image) {
         image.alt = location.name;
 
@@ -65,7 +70,8 @@ function displayLocation(location) {
             noImage.hidden = true;
         };
 
-        image.onerror = () => {
+        image.onerror = () => 
+        {
             image.hidden = true;
             noImage.hidden = false;
         };

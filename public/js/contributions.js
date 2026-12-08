@@ -42,6 +42,7 @@ function displayReports(reports) {
         return;
     }
 
+   
     for (const report of reports) {
         const card = document.createElement("div");
         card.className = "reportCard";

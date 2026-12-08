@@ -44,7 +44,8 @@ async function loadBuildings() {
 
         if (reportId) {
             await loadReport();
-        } else if (locationId) {
+        } else if (locationId)
+        {
             locationSelect.value = locationId;
         }
 
